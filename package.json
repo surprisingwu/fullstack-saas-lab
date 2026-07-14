@@ -1,0 +1,20 @@
+{
+  "name": "fullstack-saas-lab",
+  "version": "0.0.1",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "yarn workspaces foreach -A -pi run dev",
+    "build": "yarn workspaces foreach -A -t run build",
+    "lint": "yarn workspaces foreach -A -pi run lint",
+    "dev:web": "yarn workspace web dev",
+    "dev:api": "yarn workspace api dev"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  },
+  "packageManager": "yarn@4.17.1"
+}
