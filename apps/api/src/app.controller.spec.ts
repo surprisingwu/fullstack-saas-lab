@@ -18,5 +18,16 @@ describe('AppController', () => {
     it('should return "Hello World!"', () => {
       expect(appController.getHello()).toBe('Hello World!');
     });
+
+    it('returns public application metadata in the shared envelope', () => {
+      expect(appController.getMetadata()).toEqual({
+        success: true,
+        data: {
+          name: 'Fullstack SaaS Lab',
+          defaultPageSize: 20,
+          supportedLocales: ['zh-CN', 'en-US'],
+        },
+      });
+    });
   });
 });

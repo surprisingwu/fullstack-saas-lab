@@ -6,9 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "clean": "rimraf .next"
   },
   "dependencies": {
+    "@fullstack-saas-lab/config": "workspace:*",
+    "@fullstack-saas-lab/shared": "workspace:*",
+    "@fullstack-saas-lab/ui": "workspace:*",
     "next": "16.2.10",
     "react": "19.2.4",
     "react-dom": "19.2.4"

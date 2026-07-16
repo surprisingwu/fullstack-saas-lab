@@ -35,7 +35,7 @@
 **Shared runtime packages**
 
 - Replace each `packages/*/package.json` with a complete package contract.
-- Create each `packages/*/tsconfig.json` and `tsdown.config.ts`.
+- Create each `packages/*/tsconfig.json` and native ESM `tsdown.config.mjs`.
 - Create `packages/config/src/index.ts`, `packages/shared/src/index.ts`, and `packages/ui/src/index.tsx`.
 - Create public-output tests under each `packages/*/test/`.
 
@@ -72,7 +72,7 @@ The following choices are final so implementation does not require tool or API d
     "lint:fix": "turbo run lint:fix",
     "typecheck": "yarn check:boundaries && turbo run typecheck",
     "test": "node --test scripts/*.test.mjs && turbo run test",
-    "test:e2e": "turbo run test:e2e -- --runInBand",
+    "test:e2e": "turbo run test:e2e --filter=api -- --runInBand",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean": "turbo run clean && rimraf .turbo",
@@ -83,7 +83,7 @@ The following choices are final so implementation does not require tool or API d
 }
 ```
 
-The root development dependencies are `turbo`, `tsdown`, `concurrently`, `eslint`, `@eslint/js`, `typescript-eslint`, `globals`, `prettier`, `rimraf`, and `typescript`. The root declares `engines.node: ">=20.9.0"`.
+The root development dependencies are `turbo`, `tsdown`, `concurrently`, `eslint`, `@eslint/js`, `typescript-eslint`, `globals`, `prettier`, `rimraf`, and `typescript`. The root declares `engines.node: "^22.13.0 || >=24.0.0"`, matching the strictest active root tool requirement. tsdown stays on the latest compatible 0.21 release line.
 
 ### Turbo graph
 
@@ -107,7 +107,7 @@ The root development dependencies are `turbo`, `tsdown`, `concurrently`, `eslint
     "lint": { "dependsOn": ["^build"], "outputs": [] },
     "lint:fix": { "cache": false, "outputs": [] },
     "typecheck": { "dependsOn": ["^build"], "outputs": [] },
-    "test": { "dependsOn": ["build"], "outputs": ["coverage/**"] },
+    "test": { "dependsOn": ["build"], "outputs": [] },
     "test:e2e": { "dependsOn": ["build"], "cache": false, "outputs": [] },
     "clean": { "cache": false },
     "web#build": {
@@ -168,8 +168,8 @@ Their scripts are exact:
 
 ```json
 {
-  "build": "tsdown && tsc -p tsconfig.build.json",
-  "dev": "concurrently -k \"tsdown --watch --no-clean\" \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\"",
+  "build": "tsdown --config-loader native && tsc -p tsconfig.build.json",
+  "dev": "concurrently -k \"tsdown --config-loader native --watch --no-clean\" \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\"",
   "lint": "eslint src test",
   "lint:fix": "eslint src test --fix",
   "typecheck": "tsc --noEmit",
@@ -178,7 +178,7 @@ Their scripts are exact:
 }
 ```
 
-`tsdown.config.ts` is identical except for the UI entry extension:
+`tsdown.config.mjs` is identical except for the UI entry extension. Native ESM config avoids tsdown's optional TypeScript config-loader peer on supported Node versions:
 
 ```ts
 import { defineConfig } from "tsdown";
@@ -187,7 +187,7 @@ export default defineConfig({
   entry: ["src/index.ts"],
   format: ["esm", "cjs"],
   outDir: "dist",
-  outExtensions: ({ format }) => ({ js: format === "esm" ? ".mjs" : ".cjs" }),
+  fixedExtension: true,
   dts: false,
   sourcemap: true,
   clean: true,
@@ -333,7 +333,7 @@ Expected: FAIL because application manifests do not yet declare the workspace pa
 
 Run: `yarn add -D turbo tsdown concurrently eslint @eslint/js typescript-eslint globals prettier rimraf`
 
-Add `engines.node >=20.9.0` and root scripts for `dev`, `build:packages`, `build`, `lint`, `lint:fix`, `typecheck`, `test`, `test:e2e`, `format`, `format:check`, `clean`, `check:boundaries`, `smoke:dev`, and `verify:cache`.
+Add `engines.node "^22.13.0 || >=24.0.0"` and root scripts for `dev`, `build:packages`, `build`, `lint`, `lint:fix`, `typecheck`, `test`, `test:e2e`, `format`, `format:check`, `clean`, `check:boundaries`, `smoke:dev`, and `verify:cache`.
 
 - [ ] **Step 5: Configure Turbo's task graph**
 

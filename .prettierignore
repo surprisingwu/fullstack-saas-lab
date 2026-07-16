@@ -1,0 +1,10 @@
+node_modules
+.next
+dist
+.turbo
+.worktrees
+.yarn
+yarn.lock
+docs
+coverage
+**/AGENTS.md

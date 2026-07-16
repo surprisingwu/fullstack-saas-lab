@@ -139,7 +139,7 @@ docs/06-observability.md
 docs/07-ai-assistant.md
 ```
 
-`scripts/check-boundaries.mjs` is the executable dependency-boundary gate. It exits nonzero unless both application manifests depend on `config` and `shared`, only the Web manifest depends on `ui`, and the API has no React dependency. It scans first-party TypeScript/JavaScript sources and exits nonzero for cross-workspace `src` imports, React imports in API, Node built-in imports in `config`/`shared`, or direct environment access in browser-consumable packages. Root `lint`, `typecheck`, and CI verification invoke this gate so the rules cannot silently drift.
+`scripts/check-boundaries.mjs` is the executable dependency-boundary gate. It exits nonzero unless both application manifests declare `config` and `shared` as runtime dependencies using `workspace:*`, only the Web manifest depends on `ui`, and the API has no React or React DOM dependency. It scans first-party TypeScript/JavaScript sources and exits nonzero for cross-workspace `src` imports, React/React DOM imports in API, Node built-in imports in browser-consumable packages, or direct environment access in those packages. Root `lint`, `typecheck`, and CI verification invoke this gate so the rules cannot silently drift.
 
 External font fetching is removed from the Web build so production builds do not depend on Google Fonts network availability.
 
