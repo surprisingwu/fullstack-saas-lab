@@ -44,7 +44,7 @@ Contains reusable React components. React and React DOM are peer dependencies so
 
 ## Package Build Contract
 
-Each package has its own `src`, `dist`, `package.json`, and TypeScript configuration. `tsup` produces `dist/index.mjs`, `dist/index.cjs`, and source maps. A declaration-only TypeScript build produces `dist/index.d.ts`. Package exports use this exact contract:
+Each package has its own `src`, `dist`, `package.json`, and TypeScript configuration. The maintained `tsdown` library bundler produces `dist/index.mjs`, `dist/index.cjs`, declaration files, and source maps. Package exports use this exact contract:
 
 ```json
 {
@@ -61,7 +61,7 @@ Each package has its own `src`, `dist`, `package.json`, and TypeScript configura
 }
 ```
 
-Package TypeScript uses `module: ESNext` and `moduleResolution: Bundler`; `ui` additionally uses `jsx: react-jsx`. The tsup configuration keeps React, React DOM, and workspace dependencies external so the consumer resolves a single runtime copy. `ui` declares React and React DOM as peer dependencies. Applications must not import another workspace's `src` directory.
+Package TypeScript uses `module: ESNext` and `moduleResolution: Bundler`; `ui` additionally uses `jsx: react-jsx`. The tsdown configuration keeps React, React DOM, and workspace dependencies external so the consumer resolves a single runtime copy. `ui` declares React and React DOM as peer dependencies. Applications must not import another workspace's `src` directory.
 
 Workspace dependencies use the `workspace:*` protocol. These dependency declarations give Turborepo the graph needed to build packages before their application consumers.
 
@@ -100,7 +100,7 @@ The root provides shared base settings, while each runtime keeps the module sett
 
 - Next.js keeps bundler-oriented resolution and no emit.
 - NestJS keeps Node-compatible resolution, decorators, and build output.
-- Shared runtime packages use the tsup build contract.
+- Shared runtime packages use the tsdown build contract.
 
 The root configuration must not force browser-oriented module resolution onto NestJS. ESLint commands are non-mutating by default, and formatting fixes are separate from validation.
 
